@@ -109,7 +109,7 @@ static void montarCena(Scene& scene) {
         p.radius = 1.8f; // Mantém toda a mesa dentro de x,z > 0
         p.height = 0.1f;
         p.materialId = matWood;
-        p.transform = Mat4::translation(Vec3(2.0f, 0.0f, 2.0f));
+        p.transform = Mat4::translation(Vec3(2.0f, 0.001f, 2.0f));
         scene.addPrimitive(p);
     }
 
@@ -120,10 +120,10 @@ static void montarCena(Scene& scene) {
         p.type = PrimType::Mesh;
         p.materialId = matFloor;
 
-        const Vec3 a(0.0f, 0.0f, 0.0f);
-        const Vec3 b(0.0f, 0.0f, 4.5f);
-        const Vec3 c(4.5f, 0.0f, 4.5f);
-        const Vec3 d(4.5f, 0.0f, 0.0f);
+        const Vec3 a(0.01f, 0.001f, 0.01f);
+        const Vec3 b(0.01f, 0.001f, 4.49f);
+        const Vec3 c(4.49f, 0.001f, 4.49f);
+        const Vec3 d(4.49f, 0.001f, 0.01f);
         const Vec3 n(0.0f, 1.0f, 0.0f);
 
         // Duas faces triangulares com normais voltadas para cima.
@@ -330,7 +330,7 @@ static bool assertPrimeiroOctante(const Scene& s) {
         const bool semGeometria =
             mn.x == FLT_MAX || mn.y == FLT_MAX || mn.z == FLT_MAX;
         const bool foraDoOctante =
-            mn.x < -tolerancia || mn.y < -tolerancia || mn.z < -tolerancia;
+            mn.x <= tolerancia || mn.y <= tolerancia || mn.z <= tolerancia;
 
         if (semGeometria || foraDoOctante) {
             std::fprintf(stderr,
