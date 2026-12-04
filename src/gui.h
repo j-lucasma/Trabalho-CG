@@ -5,6 +5,7 @@
 #include <cstring>
 #include <string>
 #include <cstdlib>
+#include <cstdio>
 
 // Declaração da rotina PNG implementada em main.cpp via stb_image_write.
 extern int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
