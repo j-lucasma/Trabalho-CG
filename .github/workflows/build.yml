@@ -1,0 +1,31 @@
+name: Build ray tracer
+
+on:
+  push:
+    branches:
+      - melhorias-nota-maxima
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  linux-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake xorg-dev libgl1-mesa-dev
+
+      - name: Fetch GLFW and Dear ImGui
+        run: |
+          mkdir -p vendor
+          git clone --depth 1 --branch 3.4 https://github.com/glfw/glfw.git vendor/glfw
+          git clone --depth 1 https://github.com/ocornut/imgui.git vendor/imgui
+
+      - name: Compile
+        run: make -j2
