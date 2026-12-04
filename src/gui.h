@@ -168,7 +168,7 @@ inline void drawGUI(AppState& app) {
         if (saved) {
             std::snprintf(exportStatus, sizeof(exportStatus), "Imagem PNG salva com sucesso.");
         } else {
-            std::snprintf(app.exportStatus, sizeof(app.exportStatus), "Falha ao salvar PNG.");
+            std::snprintf(exportStatus, sizeof(exportStatus), "Falha ao salvar PNG.");
         }
     }
     ImGui::TextWrapped("%s", exportStatus);
