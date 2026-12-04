@@ -8,7 +8,7 @@
 #include <cstdio>
 
 // Declaração da rotina PNG implementada em main.cpp via stb_image_write.
-extern int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
+extern "C" int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
 
 // ---------- Helpers ----------
 static bool DragVec3(const char* label, Vec3& v, float speed = 0.01f) {
