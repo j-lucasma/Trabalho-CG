@@ -335,7 +335,7 @@ static bool assertPrimeiroOctante(const Scene& s) {
         if (semGeometria || foraDoOctante) {
             std::fprintf(stderr,
                 "ERRO: primitiva %zu inválida ou fora do primeiro octante "
-                "(min=%.4f, %.4f, %.4f)\\n",
+                "(min=%.4f, %.4f, %.4f)\n",
                 i, mn.x, mn.y, mn.z);
             valido = false;
         }
@@ -343,7 +343,7 @@ static bool assertPrimeiroOctante(const Scene& s) {
 
     if (valido) {
         std::fprintf(stdout,
-            "[validacao] Todas as primitivas possuem geometria dentro do primeiro octante.\\n");
+            "[validacao] Todas as primitivas possuem geometria dentro do primeiro octante.\n");
     }
     return valido;
 }
@@ -378,7 +378,7 @@ int main(int, char**) {
     AppState app;
     montarCena(app.scene);
     if (!assertPrimeiroOctante(app.scene)) {
-        std::fprintf(stderr, "Cenario invalido: corrija as primitivas antes de renderizar.\\n");
+        std::fprintf(stderr, "Cenario invalido: corrija as primitivas antes de renderizar.\n");
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplGlfw_Shutdown();
         ImGui::DestroyContext();
