@@ -148,7 +148,8 @@ struct Renderer {
                         // Sub-pixel jitter — bônus AA
                         float jx = (sx + 0.5f) / aa;
                         float jy = (sy + 0.5f) / aa;
-                        Ray r = cam.rayAt(i + jx, j + jy);
+                        Ray r = cam.rayAt((i + jx) * (float)cam.W / (float)W,
+                                             (j + jy) * (float)cam.H / (float)H);
                         acc += trace(r, 0);
                     }
                 }
@@ -167,8 +168,12 @@ struct Renderer {
     }
 
     // Pick — requisito 5.1
-    int pick(int pixelX, int pixelY) const {
-        Ray r = cam.rayAt(pixelX + 0.5f, pixelY + 0.5f);
+    int pick(int pixelX, int pixelY, int viewportW = -1, int viewportH = -1) const {
+        const int sampleW = viewportW > 0 ? viewportW : cam.W;
+        const int sampleH = viewportH > 0 ? viewportH : cam.H;
+        const float cameraX = (pixelX + 0.5f) * (float)cam.W / (float)sampleW;
+        const float cameraY = (pixelY + 0.5f) * (float)cam.H / (float)sampleH;
+        Ray r = cam.rayAt(cameraX, cameraY);
         HitRecord rec; int pid = -1;
         if (traceClosest(r, rec, pid)) return pid;
         return -1;
