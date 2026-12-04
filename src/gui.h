@@ -252,21 +252,19 @@ inline void drawGUI(AppState& app) {
         ImGui::Separator();
         
         // Controles de Posicao Absoluta (Gizmo de translação manual)
-        static Vec3 pos(2.0f, 0.0f, 2.0f); 
+        static Vec3 pos(2.0f, 0.0f, 2.0f);
+        static int lastPositionPrim = -1;
+        if (lastPositionPrim != app.selectedId) {
+            // Carrega a translação do objeto recém-selecionado.
+            pos = Vec3(P.transform.m[12], P.transform.m[13], P.transform.m[14]);
+            lastPositionPrim = app.selectedId;
+        }
         if (ImGui::CollapsingHeader("Posicao Absoluta (Mover Objeto)", ImGuiTreeNodeFlags_DefaultOpen)) {
             if (DragVec3("Posicao XYZ", pos, 0.05f)) {
-                // Reconstroi a matriz aplicando a nova posicao antes de tudo
-                // Assumimos que a posicao atual e o 'P.center' para primitivas soltas
-                P.center = pos;
-                if (P.type == PrimType::Sphere || P.type == PrimType::Cylinder || P.type == PrimType::Cone) {
-                    P.transform = Mat4::translation(pos);
-                    P.center = Vec3(0,0,0);
-                } else {
-                    // Para malhas, a translação é o m[12], m[13], m[14]
-                    P.transform.m[12] = pos.x;
-                    P.transform.m[13] = pos.y;
-                    P.transform.m[14] = pos.z;
-                }
+                // Altera somente a translação, preservando rotação e escala.
+                P.transform.m[12] = pos.x;
+                P.transform.m[13] = pos.y;
+                P.transform.m[14] = pos.z;
                 P.bake();
                 app.needsRedraw = true;
             }
