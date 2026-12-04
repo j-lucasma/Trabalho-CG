@@ -103,20 +103,29 @@ static void montarCena(Scene& scene) {
         Primitive p;
         p.type = PrimType::Cylinder;
         p.center = Vec3(0.0f, 0.0f, 0.0f);
-        p.radius = 2.5f;
+        p.radius = 1.8f; // Mantém toda a mesa dentro de x,z > 0
         p.height = 0.1f;
         p.materialId = matWood;
         p.transform = Mat4::translation(Vec3(2.0f, 0.0f, 2.0f));
         scene.addPrimitive(p);
     }
 
-    // 2. Piso (Plano)
+    // 2. Piso (malha finita): todos os vértices ficam no primeiro octante.
+    // Um plano matematicamente infinito não atende ao requisito de limites positivos.
     {
         Primitive p;
-        p.type = PrimType::Plane;
-        p.planeNormal = Vec3(0, 1, 0);
-        p.planeD = 0.0f;
+        p.type = PrimType::Mesh;
         p.materialId = matFloor;
+
+        const Vec3 a(0.0f, 0.0f, 0.0f);
+        const Vec3 b(0.0f, 0.0f, 4.5f);
+        const Vec3 c(4.5f, 0.0f, 4.5f);
+        const Vec3 d(4.5f, 0.0f, 0.0f);
+        const Vec3 n(0.0f, 1.0f, 0.0f);
+
+        // Duas faces triangulares com normais voltadas para cima.
+        p.triangles.push_back({a, b, c, n, n, n, 0, 0, 0, 1, 1, 1});
+        p.triangles.push_back({a, c, d, n, n, n, 0, 0, 1, 1, 1, 0});
         scene.addPrimitive(p);
     }
 
@@ -305,14 +314,33 @@ static void montarCena(Scene& scene) {
     scene.lights.push_back(Light::directional(Vec3(-0.5f,-1.0f,-0.5f), Vec3(0.8f,0.9f,1.0f), 0.4f));
 }
 
-static void assertPrimeiroOctante(const Scene& s) {
+static bool assertPrimeiroOctante(const Scene& s) {
+    bool valido = true;
+    constexpr float tolerancia = 1e-5f;
+
     for (size_t i = 0; i < s.prims.size(); ++i) {
-        Vec3 mn, mx; s.prims[i].computeAABB(mn, mx);
-        if (mn.x < 0 || mn.y < 0 || mn.z < 0) {
-            std::fprintf(stderr, "AVISO: primitiva %zu com AABB fora do 1o octante "
-                "(min=%.2f,%.2f,%.2f)\n", i, mn.x, mn.y, mn.z);
+        Vec3 mn, mx;
+        s.prims[i].computeAABB(mn, mx);
+
+        const bool semGeometria =
+            mn.x == FLT_MAX || mn.y == FLT_MAX || mn.z == FLT_MAX;
+        const bool foraDoOctante =
+            mn.x < -tolerancia || mn.y < -tolerancia || mn.z < -tolerancia;
+
+        if (semGeometria || foraDoOctante) {
+            std::fprintf(stderr,
+                "ERRO: primitiva %zu inválida ou fora do primeiro octante "
+                "(min=%.4f, %.4f, %.4f)\\n",
+                i, mn.x, mn.y, mn.z);
+            valido = false;
         }
     }
+
+    if (valido) {
+        std::fprintf(stdout,
+            "[validacao] Todas as primitivas possuem geometria dentro do primeiro octante.\\n");
+    }
+    return valido;
 }
 
 struct ImageInteract {
@@ -344,7 +372,15 @@ int main(int, char**) {
 
     AppState app;
     montarCena(app.scene);
-    assertPrimeiroOctante(app.scene);
+    if (!assertPrimeiroOctante(app.scene)) {
+        std::fprintf(stderr, "Cenario invalido: corrija as primitivas antes de renderizar.\\n");
+        ImGui_ImplOpenGL3_Shutdown();
+        ImGui_ImplGlfw_Shutdown();
+        ImGui::DestroyContext();
+        glfwDestroyWindow(window);
+        glfwTerminate();
+        return 1;
+    }
 
     // Camera configurada corretamente (isometrica de frente)
     app.camera.eye = Vec3(2.0f, 2.0f, 5.5f);
