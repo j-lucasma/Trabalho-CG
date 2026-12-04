@@ -95,6 +95,14 @@ inline void drawGUI(AppState& app) {
         }
         ImGui::Text("janela = [%.2f,%.2f] x [%.2f,%.2f]",
             app.camera.xmin, app.camera.xmax, app.camera.ymin, app.camera.ymax);
+        float bounds[4] = {app.camera.xmin, app.camera.xmax, app.camera.ymin, app.camera.ymax};
+        if (ImGui::DragFloat4("xmin / xmax / ymin / ymax", bounds, 0.005f, -5.0f, 5.0f, "%.3f")) {
+            if (bounds[0] < bounds[1] && bounds[2] < bounds[3]) {
+                app.camera.xmin = bounds[0]; app.camera.xmax = bounds[1];
+                app.camera.ymin = bounds[2]; app.camera.ymax = bounds[3];
+                app.needsRedraw = true;
+            }
+        }
     }
 
     if (ImGui::CollapsingHeader("Zoom (req 3.1.1)", ImGuiTreeNodeFlags_DefaultOpen)) {
@@ -166,24 +174,25 @@ inline void drawGUI(AppState& app) {
             case LightType::Ambient:     tname = "Ambient";     break;
         }
         if (ImGui::TreeNode(tname)) {
-            DragColor("cor", L.color);
+            bool lightChanged = DragColor("cor", L.color);
             if (L.type != LightType::Ambient) {
-                ImGui::DragFloat("intensidade", &L.intensity, 0.01f, 0.0f, 5.0f);
+                lightChanged |= ImGui::DragFloat("intensidade", &L.intensity, 0.01f, 0.0f, 5.0f);
                 if (L.type != LightType::Directional) {
-                    DragVec3("posicao", L.position, 0.02f);
-                    ImGui::DragFloat("att a", &L.attA, 0.01f, 0.0f, 2.0f);
-                    ImGui::DragFloat("att b", &L.attB, 0.001f, 0.0f, 0.5f);
-                    ImGui::DragFloat("att c", &L.attC, 0.0001f, 0.0f, 0.01f);
+                    lightChanged |= DragVec3("posicao", L.position, 0.02f);
+                    lightChanged |= ImGui::DragFloat("att a", &L.attA, 0.01f, 0.0f, 2.0f);
+                    lightChanged |= ImGui::DragFloat("att b", &L.attB, 0.001f, 0.0f, 0.5f);
+                    lightChanged |= ImGui::DragFloat("att c", &L.attC, 0.0001f, 0.0f, 0.01f);
                 }
                 if (L.type == LightType::Spot || L.type == LightType::Directional) {
-                    DragVec3("direcao", L.direction, 0.02f);
+                    lightChanged |= DragVec3("direcao", L.direction, 0.02f);
                 }
                 if (L.type == LightType::Spot) {
-                    ImGui::SliderFloat("cosInner", &L.cosInner, 0.0f, 1.0f);
-                    ImGui::SliderFloat("cosOuter", &L.cosOuter, 0.0f, 1.0f);
+                    lightChanged |= ImGui::SliderFloat("cosInner", &L.cosInner, 0.0f, 1.0f);
+                    lightChanged |= ImGui::SliderFloat("cosOuter", &L.cosOuter, 0.0f, 1.0f);
                 }
             }
             ImGui::TreePop();
+            if (lightChanged) app.needsRedraw = true;
         }
         ImGui::PopID();
     }
@@ -199,7 +208,7 @@ inline void drawGUI(AppState& app) {
     } else {
         ImGui::TextDisabled("Nada selecionado");
     }
-    ImGui::Checkbox("Destacar selecionado", &app.showHighlight);
+    if (ImGui::Checkbox("Destacar selecionado", &app.showHighlight)) app.needsRedraw = true;
     ImGui::Text("Ultimo pick: (%d,%d) em %.2f ms", app.pickX, app.pickY, app.lastPickMs);
 
     ImGui::Separator();
