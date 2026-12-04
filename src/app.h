@@ -73,7 +73,7 @@ struct AppState {
             std::vector<int> idBuffer(renderW * renderH, -1);
             for (int j = 0; j < renderH; ++j)
                 for (int i = 0; i < renderW; ++i)
-                    idBuffer[j*renderW + i] = R.pick(i, j);
+                    idBuffer[j*renderW + i] = R.pick(i, j, renderW, renderH);
             const uint8_t hi[3] = {255, 230, 40};
             for (int j = 1; j < renderH-1; ++j)
                 for (int i = 1; i < renderW-1; ++i) {
