@@ -366,6 +366,10 @@ inline void drawGUI(AppState& app) {
     ImGui::Text("Luzes:      %zu", app.scene.lights.size());
     ImGui::Text("Texturas:   %zu", app.scene.textures.textures.size());
     ImGui::Separator();
+    ImGui::Text("Picking: objeto %d", app.selectedId);
+    ImGui::Text("Pixel selecionado: (%d, %d)", app.pickX, app.pickY);
+    ImGui::Text("Tempo do picking: %.3f ms", app.lastPickMs);
+    ImGui::Separator();
     ImGui::Text("Controles:");
     ImGui::BulletText("Clique na imagem para pick");
     ImGui::BulletText("Arraste com botao direito para orbitar a camera");
