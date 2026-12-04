@@ -311,6 +311,8 @@ static void montarCena(Scene& scene) {
     // Luzes
     scene.lights.push_back(Light::ambient(Vec3(0.2f, 0.2f, 0.2f)));
     scene.lights.push_back(Light::point(Vec3(2.0f, 3.0f, 3.0f), Vec3(1.0f,1.0f,0.9f), 1.2f));
+    // Spot integrado à luminária, apontado para baixo sobre a mesa.
+    scene.lights.push_back(Light::spot(Vec3(1.2f, 0.95f, 2.0f), Vec3(0.0f, -1.0f, 0.0f), Vec3(1.0f, 0.88f, 0.62f), 1.8f));
     scene.lights.push_back(Light::directional(Vec3(-0.5f,-1.0f,-0.5f), Vec3(0.8f,0.9f,1.0f), 0.4f));
 }
 
