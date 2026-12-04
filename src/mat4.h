@@ -55,12 +55,20 @@ struct Mat4 {
 
     // Espelho em relação a plano arbitrário n·p + d = 0 — item 1.4.5 (+0.5)
     static Mat4 mirrorPlane(const Vec3& n_, float d) {
-        Vec3 n = normalize(n_);
+        const float normalLength = n_.length();
+        if (normalLength < 1e-8f) return Mat4(); // normal inválida: identidade
+
+        // Normaliza também d para preservar o mesmo plano geométrico.
+        const Vec3 n = n_ / normalLength;
+        const float normalizedD = d / normalLength;
+
         Mat4 M;
         M.m[0] = 1 - 2*n.x*n.x; M.m[4] = -2*n.x*n.y;    M.m[8]  = -2*n.x*n.z;
         M.m[1] = -2*n.y*n.x;    M.m[5] = 1 - 2*n.y*n.y; M.m[9]  = -2*n.y*n.z;
         M.m[2] = -2*n.z*n.x;    M.m[6] = -2*n.z*n.y;    M.m[10] = 1 - 2*n.z*n.z;
-        M.m[12] = -2*n.x*d; M.m[13] = -2*n.y*d; M.m[14] = -2*n.z*d;
+        M.m[12] = -2*n.x*normalizedD;
+        M.m[13] = -2*n.y*normalizedD;
+        M.m[14] = -2*n.z*normalizedD;
         return M;
     }
 
