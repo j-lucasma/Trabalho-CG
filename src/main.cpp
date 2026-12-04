@@ -4,6 +4,9 @@
 #include "renderer.h"
 #include "quaternion.h"
 
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "../stb_image_write.h"
+
 #include <GLFW/glfw3.h>
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
