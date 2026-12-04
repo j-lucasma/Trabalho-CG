@@ -37,24 +37,36 @@ struct Camera {
         v = cross(w, u);
     }
 
-    // Raio por pixel — cobre 3.1 (perspectiva), 3.2 (ortográfica), 3.3 (oblíqua)
-    Ray primaryRay(int i, int j) const {
-        Vec3 u, v, w; basis(u, v, w);
+    // Constrói o raio para uma posição contínua da imagem (coordenadas em pixels).
+    // A mesma função é usada no render e no picking para manter ambos alinhados.
+    Ray rayAt(float pixelX, float pixelY) const {
+        Vec3 u, v, w;
+        basis(u, v, w);
 
-        float uc = xmin + (xmax - xmin) * (i + 0.5f) / W;
-        float vc = ymin + (ymax - ymin) * (j + 0.5f) / H;
+        const float uc = xmin + (xmax - xmin) * pixelX / W;
+        const float vc = ymin + (ymax - ymin) * pixelY / H;
 
         if (mode == ProjectionMode::Perspective) {
-            Vec3 dir = normalize(-d * w + uc * u + vc * v);
+            const Vec3 dir = normalize(-d * w + uc * u + vc * v);
             return Ray(eye, dir);
-        } else if (mode == ProjectionMode::Orthographic) {
-            Vec3 orig = eye + uc * u + vc * v;
-            return Ray(orig, -w);
-        } else { // Oblique — desloca o ponto de partida na janela
-            float dx = obliqK * std::cos(obliqAngle);
-            float dy = obliqK * std::sin(obliqAngle);
-            Vec3 orig = eye + (uc + dx) * u + (vc + dy) * v;
-            return Ray(orig, -w);
         }
+
+        if (mode == ProjectionMode::Orthographic) {
+            const Vec3 origin = eye + uc * u + vc * v;
+            return Ray(origin, -w);
+        }
+
+        // Projeção oblíqua: raios paralelos inclinados em relação ao plano da imagem.
+        // Isso faz o deslocamento lateral crescer com a profundidade do objeto,
+        // ao contrário de apenas deslocar toda a janela de visão.
+        const float dx = obliqK * std::cos(obliqAngle);
+        const float dy = obliqK * std::sin(obliqAngle);
+        const Vec3 direction = normalize(-w - dx * u - dy * v);
+        const Vec3 origin = eye + uc * u + vc * v;
+        return Ray(origin, direction);
+    }
+
+    Ray primaryRay(int i, int j) const {
+        return rayAt(i + 0.5f, j + 0.5f);
     }
 };
