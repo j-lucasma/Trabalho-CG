@@ -191,7 +191,13 @@ struct Primitive {
         for (auto& tri : triangles) {
             float tt, uu, vv; Vec3 nn;
             if (intersectTriangle(r, tri, tt, nn, uu, vv) && tt < bestT) {
-                bestT = tt; bestN = nn; bu = uu; bv = vv;
+                bestT = tt;
+                bestN = nn;
+
+                // Interpola as coordenadas UV usando os pesos baricêntricos.
+                const float w0 = 1.0f - uu - vv;
+                bu = tri.u0 * w0 + tri.u1 * uu + tri.u2 * vv;
+                bv = tri.v0u * w0 + tri.v1u * uu + tri.v2u * vv;
             }
         }
         if (bestT == FLT_MAX) return false;
