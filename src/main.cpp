@@ -141,7 +141,7 @@ static void montarCena(Scene& scene) {
         if (scene.loadOBJ("assets/book.obj", tris, 1.2f)) {
             pCover.triangles = tris;
         }
-        Mat4 T = Mat4::translation(Vec3(0.9f, 0.15f, 3.0f));
+        Mat4 T = Mat4::translation(Vec3(0.9f, 0.23f, 3.0f));
         Mat4 R = Mat4::rotateY(20.0f*(float)M_PI/180.0f);
         Mat4 S_livro = Mat4::scale(Vec3(0.7f, 1.0f, 0.7f)); // Diminuir o livro
         pCover.transform = T * R * S_livro;
@@ -315,7 +315,7 @@ static void montarCena(Scene& scene) {
     scene.lights.push_back(Light::ambient(Vec3(0.2f, 0.2f, 0.2f)));
     scene.lights.push_back(Light::point(Vec3(2.0f, 3.0f, 3.0f), Vec3(1.0f,1.0f,0.9f), 1.2f));
     // Spot integrado à luminária, apontado para baixo sobre a mesa.
-    scene.lights.push_back(Light::spot(Vec3(1.2f, 0.95f, 2.0f), Vec3(0.0f, -1.0f, 0.0f), Vec3(1.0f, 0.88f, 0.62f), 1.8f));
+    scene.lights.push_back(Light::spot(Vec3(1.2f, 0.58f, 2.0f), Vec3(0.0f, -1.0f, 0.0f), Vec3(1.0f, 0.88f, 0.62f), 1.8f));
     scene.lights.push_back(Light::directional(Vec3(-0.5f,-1.0f,-0.5f), Vec3(0.8f,0.9f,1.0f), 0.4f));
 }
 
