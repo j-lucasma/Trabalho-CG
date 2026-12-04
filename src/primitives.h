@@ -274,9 +274,20 @@ struct Primitive {
                 expand(transform.transformPoint(t.v2));
             }
         } else if (type == PrimType::Sphere) {
-            Vec3 c = transform.transformPoint(center);
-            float rr = radius * std::max({ std::abs(transform.m[0]), std::abs(transform.m[5]), std::abs(transform.m[10]) });
-            expand(c - Vec3(rr)); expand(c + Vec3(rr));
+            // Extensão exata da esfera transformada em cada eixo (norma de cada
+            // linha da parte 3x3), inclusive quando há rotação ou cisalhamento.
+            const Vec3 c = transform.transformPoint(center);
+            const float ex = radius * std::sqrt(transform.m[0]*transform.m[0] +
+                                                transform.m[4]*transform.m[4] +
+                                                transform.m[8]*transform.m[8]);
+            const float ey = radius * std::sqrt(transform.m[1]*transform.m[1] +
+                                                transform.m[5]*transform.m[5] +
+                                                transform.m[9]*transform.m[9]);
+            const float ez = radius * std::sqrt(transform.m[2]*transform.m[2] +
+                                                transform.m[6]*transform.m[6] +
+                                                transform.m[10]*transform.m[10]);
+            expand(c - Vec3(ex, ey, ez));
+            expand(c + Vec3(ex, ey, ez));
         } else {
             Vec3 corners[8] = {
                 center + Vec3(-radius, 0, -radius), center + Vec3(radius, 0, radius),
