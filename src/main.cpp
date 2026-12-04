@@ -500,7 +500,10 @@ int main(int, char**) {
 
         drawGUI(app);
 
-        if (!ImGui::IsAnyItemActive()) app.quickPreview = false;
+        if (!ImGui::IsAnyItemActive() && app.quickPreview) {
+            app.quickPreview = false;
+            app.needsRedraw = true; // após a interação, gera novamente a imagem em resolução completa
+        }
 
         ImGui::Render();
         int dw, dh; glfwGetFramebufferSize(window, &dw, &dh);
