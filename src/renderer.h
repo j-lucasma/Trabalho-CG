@@ -33,13 +33,17 @@ struct Renderer {
 
     // Sombra: dispara raio da luz para o ponto — requisito 4
     bool inShadow(const Vec3& P, const Vec3& N, const Vec3& L, float maxDist) const {
-        Vec3 dir = L - P;
-        float dist = dir.length();
+        Vec3 toLight = L - P;
+        const float dist = toLight.length();
         if (dist < 1e-4f) return false;
-        Ray sr(P + N * 1e-3f, dir / dist);
-        for (auto& p : scene.prims) {
-            HitRecord rec;
-            if (p.intersect(sr, rec) && rec.t < dist - 1e-3f) return true;
+
+        Ray shadowRay(P + N * 1e-3f, toLight / dist);
+        const float limit = std::min(dist - 1e-3f, maxDist);
+        if (limit <= 1e-4f) return false;
+
+        for (const auto& primitive : scene.prims) {
+            HitRecord hit;
+            if (primitive.intersect(shadowRay, hit) && hit.t < limit) return true;
         }
         return false;
     }
@@ -73,15 +77,23 @@ struct Renderer {
                 Ldir = -l.direction;
             } else {
                 Vec3 toL = l.position - rec.point;
-                float dist = toL.length();
+                const float dist = toL.length();
+                if (dist < 1e-5f) continue; // evita normalização por zero
                 Ldir = toL / dist;
                 maxDist = dist;
-                atten = 1.0f / (l.attA + l.attB*dist + l.attC*dist*dist);
+
+                const float attenuationDenom =
+                    l.attA + l.attB * dist + l.attC * dist * dist;
+                if (attenuationDenom <= 1e-6f) continue;
+                atten = 1.0f / attenuationDenom;
 
                 if (l.type == LightType::Spot) {
-                    float cosAngle = dot(-Ldir, l.direction);
-                    if (cosAngle < l.cosOuter) continue;
-                    float t = (cosAngle - l.cosOuter) / (l.cosInner - l.cosOuter);
+                    const float cosAngle = dot(-Ldir, normalize(l.direction));
+                    const float inner = std::max(l.cosInner, l.cosOuter);
+                    const float outer = std::min(l.cosInner, l.cosOuter);
+                    if (cosAngle <= outer) continue;
+                    const float cutoffRange = std::max(inner - outer, 1e-5f);
+                    const float t = (cosAngle - outer) / cutoffRange;
                     cosFactor = std::min(1.0f, std::max(0.0f, t));
                 }
             }
