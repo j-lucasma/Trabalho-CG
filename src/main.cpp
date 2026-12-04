@@ -302,7 +302,7 @@ static void montarCena(Scene& scene) {
         p.center = Vec3(0, 0, 0);
         p.radius = 0.1f;
         p.materialId = matMonitor;
-        Mat4 T = Mat4::translation(Vec3(2.9f, 0.1f, 2.4f));
+        Mat4 T = Mat4::translation(Vec3(2.9f, 0.2f, 2.4f)); // Compensa a escala vertical na AABB
         Mat4 S = Mat4::scale(Vec3(1.0f, 0.4f, 1.5f)); 
         p.transform = T * S;
         scene.addPrimitive(p);
