@@ -7,7 +7,7 @@ UNAME_S := $(shell uname -s)
 ifeq ($(UNAME_S), Linux)
     GLFW_LIB   := vendor/glfw/build/src/libglfw3.a
     GL_LIBS    := -lGL -ldl -lpthread
-    GLFW_BUILD_CMD := cmake -S vendor/glfw -B vendor/glfw/build -DGLFW_BUILD_EXAMPLES=OFF -DGLFW_BUILD_TESTS=OFF -DGLFW_BUILD_DOCS=OFF && cmake --build vendor/glfw/build -j
+    GLFW_BUILD_CMD := cmake -S vendor/glfw -B vendor/glfw/build -DGLFW_BUILD_EXAMPLES=OFF -DGLFW_BUILD_TESTS=OFF -DGLFW_BUILD_DOCS=OFF -DGLFW_BUILD_WAYLAND=OFF && cmake --build vendor/glfw/build -j
 endif
 ifeq ($(UNAME_S), Darwin)
     GLFW_LIB   := vendor/glfw/build/src/libglfw3.a
