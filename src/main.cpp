@@ -434,8 +434,13 @@ int main(int, char**) {
             int px = (int)(nx * app.camera.W);
             int py = (int)(ny * app.camera.H);
             if (px >= 0 && px < app.camera.W && py >= 0 && py < app.camera.H) {
+                const auto pickStart = std::chrono::high_resolution_clock::now();
                 Renderer R(app.scene, app.camera);
                 int id = R.pick(px, py);
+                const auto pickEnd = std::chrono::high_resolution_clock::now();
+                app.lastPickMs = std::chrono::duration<double, std::milli>(pickEnd - pickStart).count();
+                app.pickX = px;
+                app.pickY = py;
                 app.selectedId = id;
                 if (id >= 0) {
                     draggingObject = true;
