@@ -136,22 +136,7 @@ struct Renderer {
                         // Sub-pixel jitter — bônus AA
                         float jx = (sx + 0.5f) / aa;
                         float jy = (sy + 0.5f) / aa;
-                        Ray r;
-                        // Reaproveita primaryRay com coordenadas flutuantes
-                        Vec3 u, v, w;
-                        cam.basis(u, v, w);
-                        float uc = cam.xmin + (cam.xmax - cam.xmin) * (i + jx) / W;
-                        float vc = cam.ymin + (cam.ymax - cam.ymin) * (j + jy) / H;
-                        if (cam.mode == ProjectionMode::Perspective) {
-                            Vec3 d = normalize(-cam.d * w + uc * u + vc * v);
-                            r = Ray(cam.eye, d);
-                        } else if (cam.mode == ProjectionMode::Orthographic) {
-                            r = Ray(cam.eye + uc * u + vc * v, -w);
-                        } else {
-                            float dx = cam.obliqK * std::cos(cam.obliqAngle);
-                            float dy = cam.obliqK * std::sin(cam.obliqAngle);
-                            r = Ray(cam.eye + (uc+dx)*u + (vc+dy)*v, -w);
-                        }
+                        Ray r = cam.rayAt(i + jx, j + jy);
                         acc += trace(r, 0);
                     }
                 }
@@ -171,19 +156,7 @@ struct Renderer {
 
     // Pick — requisito 5.1
     int pick(int pixelX, int pixelY) const {
-        Vec3 u, v, w; cam.basis(u, v, w);
-        float uc = cam.xmin + (cam.xmax - cam.xmin) * (pixelX + 0.5f) / cam.W;
-        float vc = cam.ymin + (cam.ymax - cam.ymin) * (pixelY + 0.5f) / cam.H;
-        Ray r;
-        if (cam.mode == ProjectionMode::Perspective) {
-            r = Ray(cam.eye, normalize(-cam.d * w + uc * u + vc * v));
-        } else if (cam.mode == ProjectionMode::Orthographic) {
-            r = Ray(cam.eye + uc * u + vc * v, -w);
-        } else {
-            float dx = cam.obliqK * std::cos(cam.obliqAngle);
-            float dy = cam.obliqK * std::sin(cam.obliqAngle);
-            r = Ray(cam.eye + (uc+dx)*u + (vc+dy)*v, -w);
-        }
+        Ray r = cam.rayAt(pixelX + 0.5f, pixelY + 0.5f);
         HitRecord rec; int pid = -1;
         if (traceClosest(r, rec, pid)) return pid;
         return -1;
