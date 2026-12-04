@@ -6,6 +6,9 @@
 #include <string>
 #include <cstdlib>
 
+// Declaração da rotina PNG implementada em main.cpp via stb_image_write.
+extern int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, int stride_in_bytes);
+
 // ---------- Helpers ----------
 static bool DragVec3(const char* label, Vec3& v, float speed = 0.01f) {
     float arr[3] = { v.x, v.y, v.z };
@@ -157,6 +160,17 @@ inline void drawGUI(AppState& app) {
     ImGui::Checkbox("Auto redraw", &app.autoRedraw);
     ImGui::SameLine();
     if (ImGui::Button("Redesenhar agora")) app.needsRedraw = true;
+    ImGui::Separator();
+    if (ImGui::Button("Salvar imagem PNG (raycast_render.png)")) {
+        const int saved = stbi_write_png("raycast_render.png",
+            app.camera.W, app.camera.H, 3, app.pixels.data(), app.camera.W * 3);
+        if (saved) {
+            std::snprintf(app.exportStatus, sizeof(app.exportStatus), "Imagem PNG salva com sucesso.");
+        } else {
+            std::snprintf(app.exportStatus, sizeof(app.exportStatus), "Falha ao salvar PNG.");
+        }
+    }
+    ImGui::TextWrapped("%s", app.exportStatus);
 
     ImGui::Text("Ultimo render: %.1f ms", app.lastRenderMs);
     ImGui::End();
