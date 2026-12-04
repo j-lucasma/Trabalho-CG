@@ -67,6 +67,7 @@ static void applyPresetPadrao(AppState& app) {
 
 // ---------- Painel principal (chamado a cada frame) ----------
 inline void drawGUI(AppState& app) {
+    static char exportStatus[128] = "Nenhuma imagem exportada nesta sessão.";
     // -------- Painel 1: Câmera --------
     ImGui::Begin("Camera (req 2.1, 2.2, 3.1)");
 
@@ -165,12 +166,12 @@ inline void drawGUI(AppState& app) {
         const int saved = stbi_write_png("raycast_render.png",
             app.camera.W, app.camera.H, 3, app.pixels.data(), app.camera.W * 3);
         if (saved) {
-            std::snprintf(app.exportStatus, sizeof(app.exportStatus), "Imagem PNG salva com sucesso.");
+            std::snprintf(exportStatus, sizeof(exportStatus), "Imagem PNG salva com sucesso.");
         } else {
             std::snprintf(app.exportStatus, sizeof(app.exportStatus), "Falha ao salvar PNG.");
         }
     }
-    ImGui::TextWrapped("%s", app.exportStatus);
+    ImGui::TextWrapped("%s", exportStatus);
 
     ImGui::Text("Ultimo render: %.1f ms", app.lastRenderMs);
     ImGui::End();
