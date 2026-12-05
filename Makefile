@@ -24,8 +24,8 @@ IMGUI_SRC := \
     vendor/imgui/backends/imgui_impl_opengl3.cpp
 
 SRC := src/main.cpp $(IMGUI_SRC)
-
 OUT := raytracer_gui
+TEST_OUT := core_tests
 
 all: $(OUT)
 
@@ -36,11 +36,17 @@ $(GLFW_LIB):
 $(OUT): $(GLFW_LIB) $(SRC) src/*.h
 	$(CXX) $(CXXFLAGS) $(INCLUDES) $(SRC) $(GLFW_LIB) -o $(OUT) $(GL_LIBS)
 
+$(TEST_OUT): tests/core_tests.cpp src/camera.h src/mat4.h src/ray.h src/vec3.h
+	$(CXX) $(CXXFLAGS) $(INCLUDES) tests/core_tests.cpp -o $(TEST_OUT)
+
+test: $(TEST_OUT)
+	./$(TEST_OUT)
+
 run: $(OUT)
 	./$(OUT)
 
 clean:
-	rm -f $(OUT) out_*.png
+	rm -f $(OUT) $(TEST_OUT) out_*.png raycast_render.png
 	rm -rf vendor/glfw/build
 
-.PHONY: all run clean
+.PHONY: all run test clean
