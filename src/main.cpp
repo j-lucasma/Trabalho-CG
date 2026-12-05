@@ -323,31 +323,67 @@ static bool assertPrimeiroOctante(const Scene& s) {
     bool valido = true;
     constexpr float tolerancia = 1e-5f;
 
+    auto pontoValido = [&](const Vec3& p) {
+        return std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z) &&
+               p.x > tolerancia && p.y > tolerancia && p.z > tolerancia;
+    };
+
     for (size_t i = 0; i < s.prims.size(); ++i) {
-        Vec3 mn, mx;
-        s.prims[i].computeAABB(mn, mx);
+        const Primitive& prim = s.prims[i];
+        bool primValida = true;
 
-        const bool semGeometria =
-            mn.x == FLT_MAX || mn.y == FLT_MAX || mn.z == FLT_MAX;
-        const bool foraDoOctante =
-            mn.x <= tolerancia || mn.y <= tolerancia || mn.z <= tolerancia;
-
-        if (semGeometria || foraDoOctante) {
+        if (prim.materialId < 0 || prim.materialId >= (int)s.materials.size()) {
             std::fprintf(stderr,
-                "ERRO: primitiva %zu inválida ou fora do primeiro octante "
-                "(min=%.4f, %.4f, %.4f)\n",
-                i, mn.x, mn.y, mn.z);
-            valido = false;
+                "ERRO: primitiva %zu referencia material inexistente (%d).\n",
+                i, prim.materialId);
+            primValida = false;
         }
+
+        if (prim.type == PrimType::Mesh) {
+            if (prim.triangles.empty()) {
+                std::fprintf(stderr, "ERRO: malha %zu sem triangulos.\n", i);
+                primValida = false;
+            }
+
+            size_t vertexIndex = 0;
+            for (const Triangle& tri : prim.triangles) {
+                const Vec3 vertices[3] = {
+                    prim.transform.transformPoint(tri.v0),
+                    prim.transform.transformPoint(tri.v1),
+                    prim.transform.transformPoint(tri.v2)
+                };
+                for (const Vec3& vertex : vertices) {
+                    if (!pontoValido(vertex)) {
+                        std::fprintf(stderr,
+                            "ERRO: vertice %zu da malha %zu fora do primeiro octante "
+                            "ou nao finito: (%.6f, %.6f, %.6f).\n",
+                            vertexIndex, i, vertex.x, vertex.y, vertex.z);
+                        primValida = false;
+                    }
+                    ++vertexIndex;
+                }
+            }
+        } else {
+            Vec3 mn, mx;
+            prim.computeAABB(mn, mx);
+            if (!pontoValido(mn) || !pontoValido(mx)) {
+                std::fprintf(stderr,
+                    "ERRO: primitiva %zu fora do primeiro octante ou com limites invalidos "
+                    "(min=%.6f, %.6f, %.6f; max=%.6f, %.6f, %.6f).\n",
+                    i, mn.x, mn.y, mn.z, mx.x, mx.y, mx.z);
+                primValida = false;
+            }
+        }
+
+        if (!primValida) valido = false;
     }
 
     if (valido) {
         std::fprintf(stdout,
-            "[validacao] Todas as primitivas possuem geometria dentro do primeiro octante.\n");
+            "[validacao] Todos os vertices e limites das primitivas estao no primeiro octante.\n");
     }
     return valido;
 }
-
 struct ImageInteract {
     bool   dragging = false;
     double lastX = 0, lastY = 0;
