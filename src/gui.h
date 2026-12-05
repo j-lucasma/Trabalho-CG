@@ -7,9 +7,8 @@
 #include <cstdlib>
 #include <cstdio>
 
-// Declaração compatível com stb_image_write.h.
-#include <stddef.h>
-extern "C" int stbi_write_png(char const* filename, int w, int h, int comp, const void* data, ptrdiff_t stride_in_bytes);
+// Wrapper de exportacao PNG implementado em main.cpp.
+int savePNG(const char* filename, int w, int h, int comp, const void* data, int strideBytes);
 
 // ---------- Helpers ----------
 static bool DragVec3(const char* label, Vec3& v, float speed = 0.01f) {
@@ -165,7 +164,7 @@ inline void drawGUI(AppState& app) {
     if (ImGui::Button("Redesenhar agora")) app.needsRedraw = true;
     ImGui::Separator();
     if (ImGui::Button("Salvar imagem PNG (raycast_render.png)")) {
-        const int saved = stbi_write_png("raycast_render.png",
+        const int saved = savePNG("raycast_render.png",
             app.camera.W, app.camera.H, 3, app.pixels.data(), app.camera.W * 3);
         if (saved) {
             std::snprintf(exportStatus, sizeof(exportStatus), "Imagem PNG salva com sucesso.");
