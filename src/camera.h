@@ -1,10 +1,12 @@
 #pragma once
 #include "ray.h"
 #include "vec3.h"
+#include <algorithm>
+#include <cmath>
 
 enum class ProjectionMode { Perspective, Orthographic, Oblique };
 
-// Câmera com eye / at / up / d / janela [xmin,xmax,ymin,ymax] — requisitos 2.1, 2.2, 3.1–3.3
+// Camera com eye / at / up / d / janela [xmin,xmax,ymin,ymax].
 struct Camera {
     Vec3 eye{0, 1.5f, 4.0f};
     Vec3 at{0, 1.0f, 0.0f};
@@ -13,57 +15,71 @@ struct Camera {
     float xmin = -0.5f, xmax = 0.5f, ymin = -0.5f, ymax = 0.5f;
 
     ProjectionMode mode = ProjectionMode::Perspective;
-
-    // Parâmetros da oblíqua (Cavalier/Cabinet)
     float obliqAngle = 45.0f * (float)M_PI / 180.0f;
     float obliqK = 0.5f;
+    int W = 800, H = 800;
 
-    int W = 800, H = 800; // >= 500x500 — requisito 6
-
-    // Zoom: mexe na janela de visão
     void zoomIn(float factor = 0.8f) {
+        if (!std::isfinite(factor) || factor <= 0.0f) return;
         xmin *= factor; xmax *= factor;
         ymin *= factor; ymax *= factor;
     }
     void zoomOut(float factor = 1.25f) {
+        if (!std::isfinite(factor) || factor <= 0.0f) return;
         xmin *= factor; xmax *= factor;
         ymin *= factor; ymax *= factor;
     }
 
-    // Base ortonormal (u, v, w) da câmera
+    // Base ortonormal robusta: evita NaN quando Eye=At ou Up e visao sao paralelos.
     void basis(Vec3& u, Vec3& v, Vec3& w) const {
         w = normalize(eye - at);
-        u = normalize(cross(up, w));
-        v = cross(w, u);
+        if (w.length() < 1e-8f) w = Vec3(0.0f, 0.0f, 1.0f);
+
+        Vec3 upCandidate = up;
+        if (upCandidate.length() < 1e-8f ||
+            cross(upCandidate, w).length() < 1e-8f) {
+            upCandidate = std::abs(w.y) < 0.9f
+                ? Vec3(0.0f, 1.0f, 0.0f)
+                : Vec3(1.0f, 0.0f, 0.0f);
+        }
+
+        u = normalize(cross(upCandidate, w));
+        v = normalize(cross(w, u));
     }
 
-    // Constrói o raio para uma posição contínua da imagem (coordenadas em pixels).
-    // A mesma função é usada no render e no picking para manter ambos alinhados.
+    // Mesmo construtor de raios para renderizacao e picking.
     Ray rayAt(float pixelX, float pixelY) const {
         Vec3 u, v, w;
         basis(u, v, w);
 
-        const float uc = xmin + (xmax - xmin) * pixelX / W;
-        const float vc = ymin + (ymax - ymin) * pixelY / H;
+        const float safeW = (W > 0) ? (float)W : 1.0f;
+        const float safeH = (H > 0) ? (float)H : 1.0f;
+        const bool validWindow =
+            std::isfinite(xmin) && std::isfinite(xmax) &&
+            std::isfinite(ymin) && std::isfinite(ymax) &&
+            xmax > xmin && ymax > ymin;
+        const float left = validWindow ? xmin : -0.5f;
+        const float right = validWindow ? xmax : 0.5f;
+        const float bottom = validWindow ? ymin : -0.5f;
+        const float top = validWindow ? ymax : 0.5f;
+        const float uc = left + (right - left) * pixelX / safeW;
+        const float vc = bottom + (top - bottom) * pixelY / safeH;
+        const float focal = (std::isfinite(d) && d > 1e-5f) ? d : 1.0f;
 
         if (mode == ProjectionMode::Perspective) {
-            const Vec3 dir = normalize(-d * w + uc * u + vc * v);
-            return Ray(eye, dir);
+            return Ray(eye, normalize(-focal * w + uc * u + vc * v));
         }
 
         if (mode == ProjectionMode::Orthographic) {
-            const Vec3 origin = eye + uc * u + vc * v;
-            return Ray(origin, -w);
+            return Ray(eye + uc * u + vc * v, -w);
         }
 
-        // Projeção oblíqua: raios paralelos inclinados em relação ao plano da imagem.
-        // Isso faz o deslocamento lateral crescer com a profundidade do objeto,
-        // ao contrário de apenas deslocar toda a janela de visão.
-        const float dx = obliqK * std::cos(obliqAngle);
-        const float dy = obliqK * std::sin(obliqAngle);
+        const float angle = std::isfinite(obliqAngle) ? obliqAngle : (float)M_PI / 4.0f;
+        const float k = std::isfinite(obliqK) ? obliqK : 0.5f;
+        const float dx = k * std::cos(angle);
+        const float dy = k * std::sin(angle);
         const Vec3 direction = normalize(-w - dx * u - dy * v);
-        const Vec3 origin = eye + uc * u + vc * v;
-        return Ray(origin, direction);
+        return Ray(eye + uc * u + vc * v, direction);
     }
 
     Ray primaryRay(int i, int j) const {
