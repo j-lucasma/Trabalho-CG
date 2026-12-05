@@ -7,6 +7,11 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "../stb_image_write.h"
 
+// Encapsula a API stb para evitar declaracoes duplicadas entre headers.
+int savePNG(const char* filename, int w, int h, int comp, const void* data, int strideBytes) {
+    return stbi_write_png(filename, w, h, comp, data, strideBytes);
+}
+
 #include <GLFW/glfw3.h>
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
